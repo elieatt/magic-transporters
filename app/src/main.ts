@@ -6,29 +6,29 @@ import { dbUrl } from './database/db.config';
 import mongoose from 'mongoose';
 import { exceptionHandler } from './common/middlewares/exception.filter.middleware';
 import { container } from 'tsyringe';
-import { AppRouter } from './app-router';
+import { ApiRouter } from './api-router';
 
 async function bootstrap() {
-    const app = express();
-    const PORT = process.env.NODE_DOCKER_PORT || 8080;
+  const app = express();
+  const PORT = process.env.NODE_DOCKER_PORT || 8080;
 
-    try {
-        await mongoose.connect(dbUrl);
-    } catch (e) {
-        console.log('Error connecting to mongodb.');
-    }
+  try {
+    await mongoose.connect(dbUrl);
+  } catch (e) {
+    console.log('Error connecting to mongodb.');
+  }
 
-    const router = container.resolve(AppRouter);
+  const apiRouter = container.resolve(ApiRouter);
 
-    app.use(express.json());
+  app.use(express.json());
 
-    app.use(express.urlencoded({ extended: true }));
+  app.use(express.urlencoded({ extended: true }));
 
-    app.use(router.router);
+  app.use('/api/v1/', apiRouter.router);
 
-    app.use(exceptionHandler);
+  app.use(exceptionHandler);
 
-    app.listen(PORT);
+  app.listen(PORT);
 }
 
 bootstrap();

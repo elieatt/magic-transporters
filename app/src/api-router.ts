@@ -4,7 +4,7 @@ import { MagicMoverRouter } from './magic-mover/magic-mover.router';
 import { MagicItemRouter } from './magic-item/magic-item.router';
 
 @injectable()
-export class AppRouter {
+export class ApiRouter {
   router: Router;
 
   constructor(
