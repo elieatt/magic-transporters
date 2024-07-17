@@ -4,7 +4,7 @@ import { RequestHandler, Request, Response, NextFunction } from 'express';
 import { HttpException } from '../classes/http-exception.class';
 import { StatusCodes } from 'http-status-codes';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function validationMiddleware<T extends Record<string, any>>(
+export function validatorMiddleware<T extends Record<string, any>>(
   type: new () => T
 ): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {

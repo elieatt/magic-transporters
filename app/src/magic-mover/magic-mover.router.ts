@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { injectable } from 'tsyringe';
 import { MagicMoverController } from './magic-mover.controller';
-import { validationMiddleware } from '../common/middlewares/validation.middleware';
 import { CreateMoverDto } from './dtos/create-mover.dto';
 import { UpdateMoverDto } from './dtos/update-mover.dto';
+import { validatorMiddleware } from '../common/middlewares/validator.middleware';
+import { mongoIdParamValidator } from '../common/middlewares/mongo-id-validator.middleware';
 @injectable()
 export class MagicMoverRouter {
   router: Router;
@@ -16,13 +17,14 @@ export class MagicMoverRouter {
   private routes() {
     this.router.post(
       '/',
-      validationMiddleware(CreateMoverDto),
+      validatorMiddleware(CreateMoverDto),
       this.controller.create.bind(this.controller)
     );
 
     this.router.patch(
       '/:id',
-      validationMiddleware(UpdateMoverDto),
+      mongoIdParamValidator('id'),
+      validatorMiddleware(UpdateMoverDto),
       this.controller.update.bind(this.controller)
     );
   }
