@@ -1,5 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
-import { IMagicItem } from '../magic-item/magic-item.model';
+import { IMagicItem } from './magic-item.model';
 import { QuestState } from '../magic-item/enums/quest-state.enum';
 import paginate from 'mongoose-paginate-v2';
 
