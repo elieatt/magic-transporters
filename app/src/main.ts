@@ -4,7 +4,9 @@ import express from 'express';
 import { dbUrl } from './database/db.config';
 import mongoose from 'mongoose';
 
-async function bootsrap() {
+import { exceptionHandler } from './common/middlewares/exception.filter.middleware';
+
+async function bootstrap() {
   const app = express();
   const PORT = process.env.NODE_DOCKER_PORT || 8080;
   try {
@@ -19,7 +21,8 @@ async function bootsrap() {
     res.json('Halo');
   });
 
+  app.use(exceptionHandler);
   app.listen(PORT);
 }
 
-bootsrap();
+bootstrap();
