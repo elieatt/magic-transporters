@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import { IMagicItem } from './magic-item.model';
-import { QuestState } from '../magic-item/enums/quest-state.enum';
+import { QuestState } from '../common/enums/quest-state.enum';
 import paginate from 'mongoose-paginate-v2';
 
 export interface IMagicMover extends Document {
