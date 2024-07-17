@@ -18,6 +18,6 @@ export class AppRouter {
   private routes() {
     this.router.use('/magic-movers', this.moverRouter.router);
 
-    this.router.use('/magic-items', this.moverRouter.router);
+    this.router.use('/magic-items', this.itemRouter.router);
   }
 }

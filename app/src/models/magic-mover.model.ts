@@ -8,6 +8,7 @@ export interface IMagicMover extends Document {
   questState: QuestState;
   missionsCompleted: number;
   items: IMagicItem['_id'][];
+  totalItemsWeight: number;
 }
 
 const MagicMoverSchema: Schema = new Schema(
@@ -21,6 +22,7 @@ const MagicMoverSchema: Schema = new Schema(
     },
     missionsCompleted: { type: Number, required: true, default: 0 },
     items: [{ type: Schema.Types.ObjectId, ref: 'MagicItem' }],
+    totalItemsWeight: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
