@@ -7,7 +7,7 @@ import MagicItem from '../models/magic-item.model';
 import { QuestState } from '../common/enums/quest-state.enum';
 import LogEntry from '../models/log-entry.model';
 import { FindMoversQueryDto } from './dtos/find-movers-query.dto';
-import { PaginateOptions } from 'mongoose';
+import { PaginateOptions, PaginateResult } from 'mongoose';
 
 /**
  * Service class for handling operations related to Magic Movers.
@@ -163,7 +163,15 @@ export class MagicMoverService {
         mover.items = [];
     }
 
-    async findAll(findMoversQueryDto: FindMoversQueryDto) {
+    /**
+     * Fetches a paginated list of movers from the database.
+     *
+     * @param {FindMoversQueryDto} findMoversQueryDto - Data Transfer Object containing the query parameters for fetching the movers.
+     * @returns {Promise<PaginateResult<MagicMoverDocument>>} A promise that resolves to a `PaginateResult` object containing the paginated list of movers.
+     */
+    async findAll(
+        findMoversQueryDto: FindMoversQueryDto
+    ): Promise<PaginateResult<IMagicMover>> {
         const { limit, page, sortByCompletedMission, order } =
             findMoversQueryDto;
 
