@@ -9,8 +9,11 @@ export function validateRequest<T extends Record<string, any>>(
     target: 'body' | 'query'
 ): RequestHandler {
     return async (req: Request, res: Response, next: NextFunction) => {
-        const object = target === 'body' ? req.body : req.query;
-        const errors = await validate(plainToClass(type, object));
+        let object = target === 'body' ? req.body : req.query;
+
+        object = plainToClass(type, object);
+
+        const errors = await validate(object);
 
         if (errors.length > 0) {
             const message = errors
@@ -20,6 +23,8 @@ export function validateRequest<T extends Record<string, any>>(
                 .join(', ');
             next(new HttpException(message, StatusCodes.BAD_REQUEST));
         } else {
+            req[target] = object;
+
             next();
         }
     };
