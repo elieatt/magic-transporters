@@ -1,0 +1,776 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Magic-Transporters",
+        "description": "Magic-Transporters API documentation.",
+        "version": "1.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080/api/v1"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Magic Items"
+        },
+        {
+            "name": "Magic Movers"
+        }
+    ],
+    "paths": {
+        "/magic-items": {
+            "post": {
+                "tags": ["Magic Items"],
+                "summary": "Add a new magic item",
+                "description": "Add a new magic item",
+                "operationId": "addItem",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": ["name", "weight"],
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "magico"
+                                    },
+                                    "weight": {
+                                        "type": "number",
+                                        "example": 10
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Added Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "name",
+                                        "weight",
+                                        "isHeld",
+                                        "createdAt",
+                                        "updatedAt"
+                                    ],
+                                    "properties": {
+                                        "name": {
+                                            "type": "string",
+                                            "description": "Name of the Magic Item"
+                                        },
+                                        "weight": {
+                                            "type": "number",
+                                            "description": "Weight of the Magic Item"
+                                        },
+                                        "isHeld": {
+                                            "type": "boolean",
+                                            "description": "Whether the Magic Item is currently held by a mover.",
+                                            "default": false
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Item was created"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Item was last updated"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input"
+                    }
+                }
+            }
+        },
+        "/magic-movers": {
+            "get": {
+                "tags": ["Magic Movers"],
+                "summary": "Find Magic Movers",
+                "operationId": "findMagicMovers",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Limit the number of results",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "sortByCompletedMission",
+                        "in": "query",
+                        "description": "Sort by completed missions",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "Order of sorting",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["asc", "desc"],
+                            "default": "desc"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "docs",
+                                        "totalDocs",
+                                        "limit",
+                                        "totalPages",
+                                        "page",
+                                        "pagingCounter",
+                                        "hasPrevPage",
+                                        "hasNextPage",
+                                        "prevPage",
+                                        "nextPage"
+                                    ],
+                                    "properties": {
+                                        "docs": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "weightLimit",
+                                                    "questState",
+                                                    "missionsCompleted",
+                                                    "items",
+                                                    "totalItemsWeight",
+                                                    "createdAt",
+                                                    "updatedAt"
+                                                ],
+                                                "properties": {
+                                                    "weightLimit": {
+                                                        "type": "number",
+                                                        "description": "Weight limit of the Magic Mover"
+                                                    },
+                                                    "questState": {
+                                                        "type": "string",
+                                                        "description": "Current state of the quest",
+                                                        "enum": [
+                                                            "resting",
+                                                            "loading",
+                                                            "on-mission"
+                                                        ],
+                                                        "default": "resting"
+                                                    },
+                                                    "missionsCompleted": {
+                                                        "type": "number",
+                                                        "description": "Number of missions completed",
+                                                        "default": 0
+                                                    },
+                                                    "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": "Array of Magic Item IDs"
+                                                    },
+                                                    "totalItemsWeight": {
+                                                        "type": "number",
+                                                        "description": "Total weight of all items carried by the mover.",
+                                                        "default": 0
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "description": "Timestamp when the Magic Mover was created"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "description": "Timestamp when the Magic Mover was last updated"
+                                                    }
+                                                }
+                                            },
+                                            "description": "Array of Magic Movers"
+                                        },
+                                        "totalDocs": {
+                                            "type": "integer",
+                                            "description": "Total number of Magic Movers"
+                                        },
+                                        "limit": {
+                                            "type": "integer",
+                                            "description": "Limit of Magic Movers per page"
+                                        },
+                                        "totalPages": {
+                                            "type": "integer",
+                                            "description": "Total number of pages"
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "description": "Current page number"
+                                        },
+                                        "pagingCounter": {
+                                            "type": "integer",
+                                            "description": "Paging counter for the current page"
+                                        },
+                                        "hasPrevPage": {
+                                            "type": "boolean",
+                                            "description": "Whether there is a previous page"
+                                        },
+                                        "hasNextPage": {
+                                            "type": "boolean",
+                                            "description": "Whether there is a next page"
+                                        },
+                                        "prevPage": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "description": "Previous page number"
+                                        },
+                                        "nextPage": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "description": "Next page number"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input"
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Magic Movers"],
+                "summary": "Create a new Magic Mover",
+                "operationId": "createMover",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["weightLimit"],
+                                "properties": {
+                                    "weightLimit": {
+                                        "type": "number",
+                                        "description": "Weight limit of the Magic Mover",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Magic Mover created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "weightLimit",
+                                        "questState",
+                                        "missionsCompleted",
+                                        "items",
+                                        "totalItemsWeight",
+                                        "createdAt",
+                                        "updatedAt"
+                                    ],
+                                    "properties": {
+                                        "weightLimit": {
+                                            "type": "number",
+                                            "description": "Weight limit of the Magic Mover"
+                                        },
+                                        "questState": {
+                                            "type": "string",
+                                            "description": "Current state of the quest",
+                                            "enum": [
+                                                "resting",
+                                                "loading",
+                                                "on-mission"
+                                            ],
+                                            "default": "resting"
+                                        },
+                                        "missionsCompleted": {
+                                            "type": "number",
+                                            "description": "Number of missions completed",
+                                            "default": 0
+                                        },
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "description": "Array of Magic Item IDs"
+                                        },
+                                        "totalItemsWeight": {
+                                            "type": "number",
+                                            "description": "Total weight of all items carried by the mover.",
+                                            "default": 0
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Mover was created"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Mover was last updated"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input"
+                    }
+                }
+            }
+        },
+        "/magic-movers/{id}": {
+            "patch": {
+                "tags": ["Magic Movers"],
+                "summary": "Update a Magic Mover",
+                "operationId": "updateMover",
+                "description": "Update a magic mover, if the new quest-state is provided is 'loading' then items property must be included in the request body",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the Magic Mover to update",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "questState": {
+                                        "type": "string",
+                                        "description": "New state of the quest",
+                                        "enum": [
+                                            "resting",
+                                            "loading",
+                                            "on-mission"
+                                        ]
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Array of Magic Item IDs"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Magic Mover updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "weightLimit",
+                                        "questState",
+                                        "missionsCompleted",
+                                        "items",
+                                        "totalItemsWeight",
+                                        "createdAt",
+                                        "updatedAt"
+                                    ],
+                                    "properties": {
+                                        "weightLimit": {
+                                            "type": "number",
+                                            "description": "Weight limit of the Magic Mover"
+                                        },
+                                        "questState": {
+                                            "type": "string",
+                                            "description": "Current state of the quest",
+                                            "enum": [
+                                                "resting",
+                                                "loading",
+                                                "on-mission"
+                                            ],
+                                            "default": "resting"
+                                        },
+                                        "missionsCompleted": {
+                                            "type": "number",
+                                            "description": "Number of missions completed",
+                                            "default": 0
+                                        },
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "description": "Array of Magic Item IDs"
+                                        },
+                                        "totalItemsWeight": {
+                                            "type": "number",
+                                            "description": "Total weight of all items carried by the mover.",
+                                            "default": 0
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Mover was created"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "description": "Timestamp when the Magic Mover was last updated"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input"
+                    },
+                    "404": {
+                        "description": "Magic Mover was not found or one or more Magic Items were not found"
+                    },
+                    "409": {
+                        "description": "Conflict - The Magic Mover is on a mission and items are being loaded, an item is already being held by a mover, the Magic Mover is not in the Loading state before starting a new mission, or the Magic Mover is not on a mission before it can be set to rest"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity - The total weight of the items exceeds the Magic Mover's weight limit"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreateItemDto": {
+                "required": ["name", "weight"],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "magico"
+                    },
+                    "weight": {
+                        "type": "number",
+                        "example": 10
+                    }
+                }
+            },
+            "MagicItemDto": {
+                "type": "object",
+                "required": [
+                    "_id",
+                    "name",
+                    "weight",
+                    "isHeld",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "properties": {
+                    "_id": {
+                        "type": "string",
+                        "description": "ID of the Magic Mover"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Name of the Magic Item"
+                    },
+                    "weight": {
+                        "type": "number",
+                        "description": "Weight of the Magic Item"
+                    },
+                    "isHeld": {
+                        "type": "boolean",
+                        "description": "Whether the Magic Item is currently held by a mover.",
+                        "default": false
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Timestamp when the Magic Item was created"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Timestamp when the Magic Item was last updated"
+                    }
+                }
+            },
+            "MagicMoverDto": {
+                "type": "object",
+                "required": [
+                    "_id",
+                    "weightLimit",
+                    "questState",
+                    "missionsCompleted",
+                    "items",
+                    "totalItemsWeight",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "properties": {
+                    "_id": {
+                        "type": "string",
+                        "description": "ID of the Magic Mover"
+                    },
+                    "weightLimit": {
+                        "type": "number",
+                        "description": "Weight limit of the Magic Mover"
+                    },
+                    "questState": {
+                        "type": "string",
+                        "description": "Current state of the quest",
+                        "enum": ["resting", "loading", "on-mission"],
+                        "default": "resting"
+                    },
+                    "missionsCompleted": {
+                        "type": "number",
+                        "description": "Number of missions completed",
+                        "default": 0
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Array of Magic Item IDs"
+                    },
+                    "totalItemsWeight": {
+                        "type": "number",
+                        "description": "Total weight of all items carried by the mover.",
+                        "default": 0
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Timestamp when the Magic Mover was created"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Timestamp when the Magic Mover was last updated"
+                    }
+                }
+            },
+            "CreateMoverDto": {
+                "type": "object",
+                "required": ["weightLimit"],
+                "properties": {
+                    "weightLimit": {
+                        "type": "number",
+                        "description": "Weight limit of the Magic Mover",
+                        "minimum": 1
+                    }
+                }
+            },
+            "FindMoversQueryDto": {
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer",
+                        "description": "Number of items to return per page",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "default": 10
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Page number to return",
+                        "minimum": 1,
+                        "default": 1
+                    },
+                    "sortByCompletedMission": {
+                        "type": "boolean",
+                        "description": "Indicates wether to sort movers by completed missions,(Default sorting is by createdAt field.)",
+                        "default": false
+                    },
+                    "order": {
+                        "type": "string",
+                        "description": "Order of sorting",
+                        "enum": ["asc", "desc"],
+                        "default": "desc"
+                    }
+                }
+            },
+            "UpdateMoverDto": {
+                "type": "object",
+                "properties": {
+                    "questState": {
+                        "type": "string",
+                        "description": "New state of the quest",
+                        "enum": ["resting", "loading", "on-mission"]
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Array of Magic Item IDs"
+                    }
+                }
+            },
+            "PaginatedMoversDto": {
+                "type": "object",
+                "required": [
+                    "docs",
+                    "totalDocs",
+                    "limit",
+                    "totalPages",
+                    "page",
+                    "pagingCounter",
+                    "hasPrevPage",
+                    "hasNextPage",
+                    "prevPage",
+                    "nextPage"
+                ],
+                "properties": {
+                    "docs": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "weightLimit",
+                                "questState",
+                                "missionsCompleted",
+                                "items",
+                                "totalItemsWeight",
+                                "createdAt",
+                                "updatedAt"
+                            ],
+                            "properties": {
+                                "weightLimit": {
+                                    "type": "number",
+                                    "description": "Weight limit of the Magic Mover"
+                                },
+                                "questState": {
+                                    "type": "string",
+                                    "description": "Current state of the quest",
+                                    "enum": [
+                                        "resting",
+                                        "loading",
+                                        "on-mission"
+                                    ],
+                                    "default": "resting"
+                                },
+                                "missionsCompleted": {
+                                    "type": "number",
+                                    "description": "Number of missions completed",
+                                    "default": 0
+                                },
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "description": "Array of Magic Item IDs"
+                                },
+                                "totalItemsWeight": {
+                                    "type": "number",
+                                    "description": "Total weight of all items carried by the mover.",
+                                    "default": 0
+                                },
+                                "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "description": "Timestamp when the Magic Mover was created"
+                                },
+                                "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "description": "Timestamp when the Magic Mover was last updated"
+                                }
+                            }
+                        },
+                        "description": "Array of Magic Movers"
+                    },
+                    "totalDocs": {
+                        "type": "integer",
+                        "description": "Total number of Magic Movers"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Limit of Magic Movers per page"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Total number of pages"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number"
+                    },
+                    "pagingCounter": {
+                        "type": "integer",
+                        "description": "Paging counter for the current page"
+                    },
+                    "hasPrevPage": {
+                        "type": "boolean",
+                        "description": "Whether there is a previous page"
+                    },
+                    "hasNextPage": {
+                        "type": "boolean",
+                        "description": "Whether there is a next page"
+                    },
+                    "prevPage": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Previous page number"
+                    },
+                    "nextPage": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Next page number"
+                    }
+                }
+            }
+        }
+    }
+}

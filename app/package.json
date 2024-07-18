@@ -20,6 +20,7 @@
   "homepage": "https://gitlab.com/elie111/magic-transporters#readme",
   "description": "",
   "dependencies": {
+    "@types/swagger-ui-express": "^4.1.6",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "dotenv": "^16.4.5",
@@ -30,6 +31,7 @@
     "mongoose-paginate-v2": "^1.8.2",
     "npm": "^10.8.2",
     "reflect-metadata": "^0.2.2",
+    "swagger-ui-express": "^5.0.1",
     "tsyringe": "^4.8.0"
   },
   "devDependencies": {
