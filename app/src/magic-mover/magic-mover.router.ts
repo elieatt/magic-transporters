@@ -3,29 +3,30 @@ import { injectable } from 'tsyringe';
 import { MagicMoverController } from './magic-mover.controller';
 import { CreateMoverDto } from './dtos/create-mover.dto';
 import { UpdateMoverDto } from './dtos/update-mover.dto';
-import { validatorMiddleware } from '../common/middlewares/validator.middleware';
-import { mongoIdParamValidator } from '../common/middlewares/mongo-id-validator.middleware';
+
+import { validateIdParam } from '../common/middlewares/validateIdParam.validator';
+import { validateRequest } from '../common/middlewares/vaildate-request.middleware';
 @injectable()
 export class MagicMoverRouter {
-  router: Router;
+    router: Router;
 
-  constructor(private readonly controller: MagicMoverController) {
-    this.router = Router();
-    this.routes();
-  }
+    constructor(private readonly controller: MagicMoverController) {
+        this.router = Router();
+        this.routes();
+    }
 
-  private routes() {
-    this.router.post(
-      '/',
-      validatorMiddleware(CreateMoverDto),
-      this.controller.create.bind(this.controller)
-    );
+    private routes() {
+        this.router.post(
+            '/',
+            validateRequest(CreateMoverDto, 'body'),
+            this.controller.create.bind(this.controller)
+        );
 
-    this.router.patch(
-      '/:id',
-      mongoIdParamValidator('id'),
-      validatorMiddleware(UpdateMoverDto),
-      this.controller.update.bind(this.controller)
-    );
-  }
+        this.router.patch(
+            '/:id',
+            validateIdParam('id'),
+            validateRequest(UpdateMoverDto, 'body'),
+            this.controller.update.bind(this.controller)
+        );
+    }
 }

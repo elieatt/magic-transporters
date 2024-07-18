@@ -3,22 +3,22 @@ import { injectable } from 'tsyringe';
 
 import { MagicItemController } from './magic-item.controller';
 import { CreateItemDto } from './dtos/create-item.dto';
-import { validatorMiddleware } from '../common/middlewares/validator.middleware';
+import { validateRequest } from '../common/middlewares/vaildate-request.middleware';
 
 @injectable()
 export class MagicItemRouter {
-  router: Router;
+    router: Router;
 
-  constructor(private readonly controller: MagicItemController) {
-    this.router = Router();
-    this.routes();
-  }
+    constructor(private readonly controller: MagicItemController) {
+        this.router = Router();
+        this.routes();
+    }
 
-  private routes() {
-    this.router.post(
-      '/',
-      validatorMiddleware(CreateItemDto),
-      this.controller.create.bind(this.controller)
-    );
-  }
+    private routes() {
+        this.router.post(
+            '/',
+            validateRequest(CreateItemDto, 'body'),
+            this.controller.create.bind(this.controller)
+        );
+    }
 }

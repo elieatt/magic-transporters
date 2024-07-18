@@ -2,21 +2,21 @@ import { HttpException } from '../classes/http-exception.class';
 import { NextFunction, Request, Response } from 'express';
 
 export const exceptionHandler = (
-  err: Error,
-  req: Request,
-  res: Response,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  next: NextFunction
+    err: Error,
+    req: Request,
+    res: Response,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    next: NextFunction
 ) => {
-  let status = 500;
-  let message = 'Something went wrong';
-  if (err instanceof HttpException) {
-    status = err.status;
-    message = err.message;
-  }
+    let status = 500;
+    let message = 'Something went wrong';
+    if (err instanceof HttpException) {
+        status = err.status;
+        message = err.message;
+    }
 
-  return res.status(status).json({
-    statusCode: status,
-    message: message,
-  });
+    return res.status(status).json({
+        statusCode: status,
+        message: message,
+    });
 };
