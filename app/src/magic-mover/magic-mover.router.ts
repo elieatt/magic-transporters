@@ -6,6 +6,7 @@ import { UpdateMoverDto } from './dtos/update-mover.dto';
 
 import { validateIdParam } from '../common/middlewares/validateIdParam.validator';
 import { validateRequest } from '../common/middlewares/vaildate-request.middleware';
+import { FindMoversQueryDto } from './dtos/find-movers-query.dto';
 @injectable()
 export class MagicMoverRouter {
     router: Router;
@@ -20,6 +21,12 @@ export class MagicMoverRouter {
             '/',
             validateRequest(CreateMoverDto, 'body'),
             this.controller.create.bind(this.controller)
+        );
+
+        this.router.get(
+            '/',
+            validateRequest(FindMoversQueryDto, 'query'),
+            this.controller.findAll.bind(this.controller)
         );
 
         this.router.patch(
