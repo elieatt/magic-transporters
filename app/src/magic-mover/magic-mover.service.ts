@@ -107,10 +107,6 @@ export class MagicMoverService {
             }
 
             totalWeight += item.weight;
-            await MagicItem.updateMany(
-                { _id: { $in: updateMoverDto.items } },
-                { $set: { isHeld: true } }
-            );
         }
 
         if (totalWeight > mover.weightLimit) {
@@ -119,6 +115,11 @@ export class MagicMoverService {
                 StatusCodes.UNPROCESSABLE_ENTITY
             );
         }
+
+        await MagicItem.updateMany(
+            { _id: { $in: updateMoverDto.items } },
+            { $set: { isHeld: true } }
+        );
 
         mover.items.push(...updateMoverDto.items);
         mover.totalItemsWeight = totalWeight;
