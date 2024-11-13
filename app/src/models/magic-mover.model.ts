@@ -1,14 +1,17 @@
-import mongoose, { Document, Schema } from 'mongoose';
-import { IMagicItem } from './magic-item.model';
+import mongoose, { Document, Schema, Types } from 'mongoose';
 import { QuestState } from '../common/enums/quest-state.enum';
-import paginate from 'mongoose-paginate-v2';
+import {
+  getMoverByIdPipelineStage,
+  getMoversPipelineStage,
+} from '../magic-mover/aggregations/magicMoverAggregations';
+import { Pagination } from '../common/types/pagination.type';
 
 export interface IMagicMover extends Document {
+  _id: Types.ObjectId;
   weightLimit: number;
   questState: QuestState;
+  totalCarriedWeight: number;
   missionsCompleted: number;
-  items: IMagicItem['_id'][];
-  totalItemsWeight: number;
 }
 
 const MagicMoverSchema: Schema = new Schema(
@@ -20,18 +23,61 @@ const MagicMoverSchema: Schema = new Schema(
       enum: QuestState,
       default: QuestState.Resting,
     },
-    missionsCompleted: { type: Number, required: true, default: 0 },
-    items: [{ type: Schema.Types.ObjectId, ref: 'MagicItem' }],
-    totalItemsWeight: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
 
-MagicMoverSchema.plugin(paginate);
-
-const MagicMover = mongoose.model<
-  IMagicMover,
-  mongoose.PaginateModel<IMagicMover>
->('MagicMover', MagicMoverSchema);
-
+const MagicMover = mongoose.model<IMagicMover>('MagicMover', MagicMoverSchema);
 export default MagicMover;
+
+/**
+ * Fetches a specific MagicMover document by its ID using aggregation pipeline stages.
+ *
+ * @param {string} id - The ID of the MagicMover to retrieve.
+ * @returns {Promise<IMagicMover | null>} - A promise that resolves to the MagicMover document if found, or null if not found.
+ */
+export const getMoverById = async (id: string) => {
+  const movers = await MagicMover.aggregate(
+    getMoverByIdPipelineStage(new Types.ObjectId(id))
+  );
+
+  return movers.length ? (movers[0] as IMagicMover) : null;
+};
+
+/**
+ * Retrieves a paginated list of MagicMover documents with sorting options.
+ *
+ * @param {number} page - The current page number.
+ * @param {number} limit - The maximum number of documents per page.
+ * @param {'createdAt' | 'missionsCompleted'} sortByField - The field to sort by.
+ * @param {'asc' | 'desc'} sortOrder - The order of sorting (ascending or descending).
+ * @returns {Promise<Pagination<IMagicMover>>} - A promise that resolves to a pagination object containing the MagicMover documents and metadata.
+ */
+export const getMoversWithPagination = async (
+  page: number,
+  limit: number,
+  sortByField: 'createdAt' | 'missionsCompleted',
+  sortOrder: 'asc' | 'desc'
+) => {
+  const skip = (page - 1) * limit;
+
+  const totalCount = await MagicMover.countDocuments();
+
+  const totalPages = Math.ceil(totalCount / limit);
+
+  const movers = (await MagicMover.aggregate([
+    ...getMoversPipelineStage(sortByField, sortOrder),
+    { $skip: skip },
+    { $limit: limit },
+  ])) as IMagicMover[];
+
+  return {
+    meta: {
+      totalCount,
+      totalPages,
+      currentPage: page,
+      limit,
+    },
+    docs: movers,
+  } as Pagination<IMagicMover>;
+};

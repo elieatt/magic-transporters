@@ -2,7 +2,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 export interface ILogEntry extends Document {
   magicMover: mongoose.Types.ObjectId;
-  newState: string;
+  state: string;
   timestamp: Date;
 }
 
@@ -12,7 +12,7 @@ const LogEntrySchema: Schema = new Schema({
     required: true,
     ref: 'MagicMover',
   },
-  newState: { type: String, required: true },
+  state: { type: String, required: true },
   timestamp: { type: Date, default: Date.now },
 });
 
