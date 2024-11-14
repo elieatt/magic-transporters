@@ -7,18 +7,19 @@ import { validateRequest } from '../common/middlewares/vaildate-request.middlewa
 
 @injectable()
 export class MagicItemRouter {
-    router: Router;
+	router: Router;
 
-    constructor(private readonly controller: MagicItemController) {
-        this.router = Router();
-        this.routes();
-    }
+	constructor(private readonly controller: MagicItemController) {
+		this.router = Router();
+		this.routes();
+	}
 
-    private routes() {
-        this.router.post(
-            '/',
-            validateRequest(CreateItemDto, 'body'),
-            this.controller.create.bind(this.controller)
-        );
-    }
+	private routes() {
+		this.router.post(
+			'/',
+
+			validateRequest(CreateItemDto, 'body'),
+			this.controller.create.bind(this.controller)
+		);
+	}
 }
