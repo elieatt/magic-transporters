@@ -8,31 +8,31 @@ import { exceptionHandler } from './common/middlewares/exception.filter.middlewa
 import { container } from 'tsyringe';
 import { ApiRouter } from './api-router';
 import swaggerUi from 'swagger-ui-express';
-import * as swaggerDocument from './swagger.json';
+import * as swaggerDocument from '../swagger.json';
 
 async function bootstrap() {
-    const app = express();
-    const PORT = process.env.NODE_DOCKER_PORT || 8080;
+	const app = express();
+	const PORT = process.env.NODE_DOCKER_PORT || 8080;
 
-    try {
-        await mongoose.connect(dbUrl);
-    } catch (e) {
-        console.log('Error connecting to mongodb.');
-    }
+	try {
+		await mongoose.connect(dbUrl);
+	} catch (e) {
+		console.log('Error connecting to mongodb.');
+	}
 
-    const apiRouter = container.resolve(ApiRouter);
+	const apiRouter = container.resolve(ApiRouter);
 
-    app.use(express.json());
+	app.use(express.json());
 
-    app.use(express.urlencoded({ extended: true }));
+	app.use(express.urlencoded({ extended: true }));
 
-    app.use('/api/v1/', apiRouter.router);
+	app.use('/api/v1/', apiRouter.router);
 
-    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+	app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-    app.use(exceptionHandler);
+	app.use(exceptionHandler);
 
-    app.listen(PORT);
+	app.listen(PORT);
 }
 
 bootstrap();
