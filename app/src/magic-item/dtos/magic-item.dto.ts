@@ -6,6 +6,9 @@ export class MagicItemDto {
 	id: string;
 
 	@Expose()
+	name: string;
+
+	@Expose()
 	weight: number;
 
 	@Expose()
