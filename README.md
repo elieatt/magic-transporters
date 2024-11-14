@@ -4,6 +4,7 @@
 
 Magic Transporters is a REST API designed for managing Magic Movers and Magic Items. It is built using TypeScript, Express, and MongoDB with Mongoose.
 
+
 ## Key Features
 
 - **Magic Items Creation**: Enables the creation of magic items.
@@ -15,7 +16,7 @@ Magic Transporters is a REST API designed for managing Magic Movers and Magic It
 
 - **Swagger**: Generates live API documentation.
 - **Docker**: Ensures easy build and run processes.
-- **Class-validator and Class-transformer**: Validates incoming requests.
+- **Class-validator and Class-transformer**: Validates incoming requests and serialize outgoing responses.
 - **Tsyringe**: Handles dependency injection.
 
 ## What is missing
@@ -44,3 +45,23 @@ To access the log entries collection, connect to MongoDB on port 7017 using the 
 - User: root
 - Password: 123456
 - AuthSource: admin
+
+## Mongo Collections Schema
+### MagicMover
+- `weightLimit`: Number, required
+- `questState`: String, required, enum: ['Resting', 'Active', 'Questing'], default: 'Resting'
+- `createdAt`: Date, auto-managed
+- `updatedAt`: Date, auto-managed
+
+### MagicItem
+- `name`: String, required
+- `weight`: Number, required
+- `moverId`: ObjectId, ref: 'MagicMover', nullable
+- `createdAt`: Date, auto-managed
+- `updatedAt`: Date, auto-managed
+
+### LogEntry
+- `magicMover`: ObjectId, ref: 'MagicMover', required
+- `state`: String, required
+- `timestamp`: Date, default: current time
+
